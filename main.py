@@ -3,7 +3,19 @@ Swimming Assistance Form Automation
 GUI + Playwright automation integrated.
 """
 
-import os, logging, json, asyncio, urllib.request, threading
+import sys, os
+
+# Set Playwright browser path before importing playwright
+if getattr(sys, "frozen", False):
+    # Running as .exe — browsers are next to the executable
+    _base = os.path.join(os.path.dirname(sys.executable), "_internal")
+else:
+    # Running as script
+    _base = os.path.dirname(os.path.abspath(__file__))
+
+os.environ["PLAYWRIGHT_BROWSERS_PATH"] = os.path.join(_base, "playwright_browsers")
+
+import logging, json, asyncio, urllib.request, threading
 import customtkinter as ctk
 from datetime import datetime
 from typing import Any, Literal
@@ -252,7 +264,7 @@ async def fill_form(config: dict):
             'button[data-automation-id="submitButton"]'
         )
         if submit_btn:
-            # await submit_btn.click()
+            await submit_btn.click()
             logger.info("Form submitted successfully.")
             send_notification("Form successfully submitted", Icons.SUCCESS)
 
