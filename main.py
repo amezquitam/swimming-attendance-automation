@@ -5,15 +5,15 @@ GUI + Playwright automation integrated.
 
 import sys, os
 
+
+RELEASE_MODE = getattr(sys, "frozen", False)
+
 # Set Playwright browser path before importing playwright
-if getattr(sys, "frozen", False):
+if RELEASE_MODE:
     # Running as .exe — browsers are next to the executable
     _base = os.path.join(os.path.dirname(sys.executable), "_internal")
-else:
-    # Running as script
-    _base = os.path.dirname(os.path.abspath(__file__))
+    os.environ["PLAYWRIGHT_BROWSERS_PATH"] = os.path.join(_base, "playwright_browsers")
 
-os.environ["PLAYWRIGHT_BROWSERS_PATH"] = os.path.join(_base, "playwright_browsers")
 
 import logging, json, asyncio, urllib.request, threading
 import customtkinter as ctk
@@ -227,7 +227,7 @@ async def fill_form(config: dict):
         date_field = check_nullity(
             await questions[4].query_selector('input[type="text"]')
         )
-        await date_field.fill(datetime.now().strftime("%m/%d/%Y"))
+        await date_field.fill(datetime.now().strftime("%d/%m/%Y"))
         await page.wait_for_timeout(default_timeout)
 
         # 6. Sport
@@ -264,7 +264,8 @@ async def fill_form(config: dict):
             'button[data-automation-id="submitButton"]'
         )
         if submit_btn:
-            await submit_btn.click()
+            if RELEASE_MODE:
+                await submit_btn.click()
             logger.info("Form submitted successfully.")
             send_notification("Form successfully submitted", Icons.SUCCESS)
 
